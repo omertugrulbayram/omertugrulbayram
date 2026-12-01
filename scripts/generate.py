@@ -129,14 +129,9 @@ def hero():
         f'<text class="m" x="44" y="196" font-size="21" fill="{C["ink"]}" xml:space="preserve"><tspan fill="{C["warm"]}">&gt; </tspan>'
         f'{esc(CONFIG["line"][0])}<tspan fill="{C["warm"]}">{esc(CONFIG["line"][1])}</tspan>{esc(CONFIG["line"][2])}<tspan class="cur" fill="{C["warm"]}"> █</tspan></text>',
         t(44, 232, CONFIG["sub"], 13.5, C["mute"]),
-        t(44, 276, "$ ls ~/linkler", 12.5, C["mute"]),
+        f'<text class="m" x="44" y="284" font-size="13" fill="{C["dim"]}" xml:space="preserve"><tspan fill="{C["warm"]}">{u}</tspan>@github:~$ cat ilgi.txt</text>',
+        t(44, 308, "web güvenliği · llm red team · bug bounty · ctf · mcp", 13, C["ink"]),
     ]
-    x = 44
-    for i, (lbl, _) in enumerate(CONFIG["links"]):
-        w = len(lbl) * 8.4 + 30
-        body.append(f'<rect x="{x:.0f}" y="290" width="{w:.0f}" height="30" rx="6" fill="#ffffff" fill-opacity=".04" stroke="{C["hero"] if i == 0 else "#ffffff"}" stroke-opacity="{.6 if i == 0 else .14}"/>')
-        body.append(t(x + w / 2, 310, lbl.lower(), 13, C["hero"] if i == 0 else C["dim"], anchor="middle"))
-        x += w + 10
     css = ("@keyframes pr{from{opacity:0}}.pr{animation:pr .5s ease-out backwards}"
            "@keyframes cur{50%{opacity:0}}.cur{animation:cur 1.1s steps(1) infinite}"
            f"@keyframes scan{{0%,70%{{opacity:0;transform:translateY(-30px)}}72%{{opacity:.07}}98%{{opacity:.07;transform:translateY({H}px)}}100%{{opacity:0}}}}"
@@ -546,13 +541,23 @@ def imza():
     return svg(W, H, f"Stack: {CONFIG['stack']}. Şu an: {CONFIG['now']}.", b, css)
 
 
+def link_btn(i, label):
+    w = int(len(label) * 8.6 + 46)
+    h = 36
+    first = i == 0
+    col = C["hero"] if first else C["dim"]
+    b = [f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="7" fill="{C["bg"]}" stroke="{C["hero"] if first else "#2a2f52"}" stroke-opacity="{.8 if first else 1}"/>',
+         f'<text class="m" x="14" y="23" font-size="13.5" fill="{col}" xml:space="preserve"><tspan fill="{C["warm"]}">›</tspan> {esc(label.lower())}</text>']
+    return svg(w, h, label, b)
+
+
 def readme():
-    links = " · ".join(f"[{l}]({u})" for l, u in CONFIG["links"])
+    links = "&nbsp;".join(f'<a href="{u}"><img src="assets/l-{i}.svg" height="36" alt="{esc(l)}"></a>' for i, (l, u) in enumerate(CONFIG["links"]))
     return "\n".join([
         "<!-- Bu dosya scripts/generate.py ile üretilir; elle düzenleme, CONFIG'i değiştir. -->",
         f'<img src="assets/hero.svg" width="100%" alt="{esc(CONFIG["name"])}: ASCII portre. {esc("".join(CONFIG["line"]))}.">', "",
-        CONFIG["intro"], "",
         links, "",
+        CONFIG["intro"], "",
         f'<img src="assets/oda.svg" width="100%" alt="Ömer\'in odası: her obje bir proje ya da kazanılmış bir şey.">', "",
         f'<img src="assets/imza.svg" width="100%" alt="Stack: {esc(CONFIG["stack"])}. Şu an: {esc(CONFIG["now"])}.">', ""])
 
@@ -563,6 +568,8 @@ def main():
     (OUT / "hero.svg").write_text(hero(), encoding="utf-8")
     (OUT / "oda.svg").write_text(oda(), encoding="utf-8")
     (OUT / "imza.svg").write_text(imza(), encoding="utf-8")
+    for i, (label, _) in enumerate(CONFIG["links"]):
+        (OUT / f"l-{i}.svg").write_text(link_btn(i, label), encoding="utf-8")
     (ROOT / "README.md").write_text(readme(), encoding="utf-8")
     print("README.md + hero.svg, oda.svg, imza.svg yazıldı")
 

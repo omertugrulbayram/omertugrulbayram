@@ -113,13 +113,6 @@
 <text class="o" x="42.0" y="140.0" font-size="62" font-weight="600" fill="#f2f3fa" text-anchor="start" xml:space="preserve" letter-spacing="-1.5">Ömer Bayram</text>
 <text class="m" x="44" y="196" font-size="21" fill="#f2f3fa" xml:space="preserve"><tspan fill="#ffb38a">&gt; </tspan>sistemlerdeki <tspan fill="#ffb38a">açıkları</tspan> buluyorum<tspan class="cur" fill="#ffb38a"> █</tspan></text>
 <text class="m" x="44.0" y="232.0" font-size="13.5" font-weight="400" fill="#5d6385" text-anchor="start" xml:space="preserve">bilişim güvenliği @ SUBÜ  ·  web, bulut, yapay zekâ</text>
-<text class="m" x="44.0" y="276.0" font-size="12.5" font-weight="400" fill="#5d6385" text-anchor="start" xml:space="preserve">$ ls ~/linkler</text>
-<rect x="44" y="290" width="64" height="30" rx="6" fill="#ffffff" fill-opacity=".04" stroke="#aebcff" stroke-opacity="0.6"/>
-<text class="m" x="75.8" y="310.0" font-size="13" font-weight="400" fill="#aebcff" text-anchor="middle" xml:space="preserve">blog</text>
-<rect x="118" y="290" width="97" height="30" rx="6" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity="0.14"/>
-<text class="m" x="166.2" y="310.0" font-size="13" font-weight="400" fill="#9aa0bd" text-anchor="middle" xml:space="preserve">linkedin</text>
-<rect x="225" y="290" width="38" height="30" rx="6" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity="0.14"/>
-<text class="m" x="244.0" y="310.0" font-size="13" font-weight="400" fill="#9aa0bd" text-anchor="middle" xml:space="preserve">x</text>
-<rect x="273" y="290" width="80" height="30" rx="6" fill="#ffffff" fill-opacity=".04" stroke="#ffffff" stroke-opacity="0.14"/>
-<text class="m" x="313.4" y="310.0" font-size="13" font-weight="400" fill="#9aa0bd" text-anchor="middle" xml:space="preserve">kaggle</text>
+<text class="m" x="44" y="284" font-size="13" fill="#9aa0bd" xml:space="preserve"><tspan fill="#ffb38a">omer</tspan>@github:~$ cat ilgi.txt</text>
+<text class="m" x="44.0" y="308.0" font-size="13" font-weight="400" fill="#f2f3fa" text-anchor="start" xml:space="preserve">web güvenliği · llm red team · bug bounty · ctf · mcp</text>
 </svg>

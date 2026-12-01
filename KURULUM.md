@@ -8,6 +8,7 @@ GitHub Actions (`readme-kareleri`) her gün çalıştırır.
 | `hero.svg` | ASCII portre (avatardan, `assets/src/portre.json`) + terminal tarzı tanıtım |
 | `oda.svg` | izometrik gece odası: her obje bir proje ya da yarışmadan kalma; numaralı işaretler + lejant |
 | `imza.svg` | terminal imzası: stack + şu an ne yapıyorum |
+| `l-*.svg` | bağlantı düğmeleri (README'de her biri ayrı `<a>`: SVG içindeki bağlantılar GitHub'da tıklanmaz) |
 
 ## Düzenleme
 - Yazılar, bağlantılar, stack, "şu an": `scripts/generate.py` → `CONFIG`.
