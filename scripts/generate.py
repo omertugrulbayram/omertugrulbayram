@@ -16,7 +16,12 @@ import base64
 import html
 import json
 import math
+import os
 import random
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +41,40 @@ CONFIG = {
               ("X", "https://twitter.com/0m3rb4yr4m"), ("Kaggle", "https://kaggle.com/merturulbayram")],
     "stack": "python  javascript  electron  playwright  burp  httpx  ffuf  sqlmap  godot  remotion",
     "now": "MCP sunucularında güvenlik araştırması",
+    "gh": "omertugrulbayram",
+    "feed": "https://omertugrulbayram.com/feed.xml",
+    "en": ("Information security student at SUBÜ, hunting bugs in web, cloud and AI systems "
+           "(HackerOne, Bugcrowd, BugBounter). I build products on the side; the latest is "),
+    "projects": [  # (düğme yazısı, adres) — odanın altında tıklanabilir
+        ("masa", "https://github.com/omertugrulbayram/masa"),
+        ("muhur", "https://github.com/omertugrulbayram/muhur"),
+        ("bipnight", "https://github.com/omertugrulbayram/bipnight"),
+        ("deprem-radar", "https://github.com/omertugrulbayram/deprem-radar"),
+        ("akbank-cnn", "https://github.com/omertugrulbayram/Akbank-Derin-Ogrenme-Projesi"),
+        ("42-piscine", "https://github.com/omertugrulbayram/42_discovery_piscine"),
+    ],
 }
+
+# ── mevsim / özel gün (İstanbul saatine göre; denemek için SEZON_TARIH=2026-12-25)
+TODAY = date.fromisoformat(os.environ["SEZON_TARIH"]) if os.environ.get("SEZON_TARIH") else datetime.now(timezone(timedelta(hours=3))).date()
+# ramazan (+ ramazan bayramı) ve kurban bayramı aralıkları: yıllık güncelle
+FENER = [("2027-02-08", "2027-03-11"), ("2027-05-16", "2027-05-19"), ("2028-01-28", "2028-02-28"), ("2028-05-04", "2028-05-07"),
+         ("2029-01-16", "2029-02-16"), ("2029-04-23", "2029-04-26")]
+MILLI = ["04-23", "05-19", "07-15", "08-30", "10-29"]
+
+
+def season(d=None):
+    d = d or TODAY
+    s = set()
+    if d.month in (12, 1, 2):
+        s.add("kar")
+    if (d.month == 12 and d.day >= 20) or (d.month == 1 and d.day <= 3):
+        s.add("yilbasi")
+    if any(a <= d.isoformat() <= b for a, b in FENER):
+        s.add("fener")
+    if d.strftime("%m-%d") in MILLI:
+        s.add("bayrak")
+    return s
 
 C = dict(bg="#0a0d1a", bg2="#11142a", ink="#f2f3fa", dim="#9aa0bd", mute="#5d6385", hero="#aebcff",
          warm="#ffb38a", gold="#ffd27a", silver="#cfd6e6", red="#ff6b5e", line="#1f2440")
@@ -278,13 +316,40 @@ def oda():
     for i in range(22):
         win.append(f'<rect class="tw" x="{rnd.uniform(4, ww - 4):.0f}" y="{rnd.uniform(3, wh * .5):.0f}" width="2" height="2" fill="#e6e9ff" style="animation-delay:{-rnd.uniform(0, 4):.1f}s"/>')
     x = 0
+    sez = season()
     while x < ww:
         bw, bh = rnd.uniform(10, 22), rnd.uniform(wh * .16, wh * .46)
         win.append(f'<rect x="{x:.0f}" y="{wh - bh:.0f}" width="{bw:.0f}" height="{bh:.0f}" fill="#100f2a"/>')
+        if "kar" in sez:
+            win.append(f'<rect x="{x:.0f}" y="{wh - bh - 2:.0f}" width="{bw:.0f}" height="3" rx="1.5" fill="#e8ecff"/>')
         for _ in range(int(bh / 8)):
             if rnd.random() < .4:
                 win.append(f'<rect x="{x + rnd.uniform(2, bw - 4):.0f}" y="{wh - bh + rnd.uniform(3, bh - 4):.0f}" width="2.4" height="2.4" fill="#ffcf7a" opacity=".85"/>')
         x += bw + 1.5
+    if "kar" in sez:  # yağan kar (pencere içinde)
+        win.append(f'<clipPath id="wclip"><rect width="{ww:.0f}" height="{wh:.0f}"/></clipPath><g clip-path="url(#wclip)">')
+        for i in range(30):
+            d_ = rnd.uniform(4, 8)
+            win.append(f'<circle class="kar" cx="{rnd.uniform(2, ww - 2):.0f}" cy="-6" r="{rnd.choice([1.2, 1.6, 2]):.1f}" fill="#f2f4ff" '
+                       f'style="animation-duration:{d_:.1f}s;animation-delay:{-rnd.uniform(0, d_):.1f}s"/>')
+        win.append("</g>")
+    if "bayrak" in sez:  # milli bayram: kırmızı-beyaz flamalar
+        n = 9
+        for i in range(n):
+            fx = 6 + i * (ww - 12) / (n - 1)
+            fy = 8 + math.sin(i / (n - 1) * math.pi) * 10
+            col = "#e30a17" if i % 2 == 0 else "#ffffff"
+            win.append(f'<path d="M{fx - 6:.1f} {fy:.1f} L{fx + 6:.1f} {fy:.1f} L{fx:.1f} {fy + 13:.1f}z" fill="{col}"/>')
+        win.append(f'<path d="M0 6 Q{ww / 2:.0f} 26 {ww:.0f} 6" stroke="#f2efe7" stroke-width=".8" fill="none"/>')
+    if "fener" in sez:  # ramazan / bayram fenerleri
+        for i, fx in enumerate([ww * .2, ww * .5, ww * .8]):
+            ln = 16 + (i % 2) * 10
+            col = ["#e2574c", "#ffb84d", "#5aa9e6"][i]
+            win.append(f'<g class="fen" style="animation-delay:{-i * .7:.1f}s;transform-origin:{fx:.0f}px 0px"><path d="M{fx:.0f} 0 V{ln}" stroke="#d9b67f" stroke-width="1"/>'
+                       f'<circle cx="{fx:.0f}" cy="{ln + 9}" r="11" fill="#ffcf7a" opacity=".25"/>'
+                       f'<rect x="{fx - 6:.0f}" y="{ln + 1}" width="12" height="16" rx="5" fill="{col}"/>'
+                       f'<rect x="{fx - 3:.0f}" y="{ln - 1}" width="6" height="3" fill="#d9b67f"/><rect x="{fx - 3:.0f}" y="{ln + 17}" width="6" height="2.5" fill="#d9b67f"/>'
+                       f'<path d="M{fx:.0f} {ln + 3} V{ln + 15} M{fx - 4:.0f} {ln + 9} H{fx + 4:.0f}" stroke="#fff3c4" stroke-opacity=".7" stroke-width="1"/></g>')
     win += [f'<rect width="{ww:.0f}" height="{wh:.0f}" stroke="#454a80" stroke-width="6" fill="none"/>',
             f'<path d="M{ww / 2:.0f} 0 V{wh:.0f} M0 {wh * .45:.0f} H{ww:.0f}" stroke="#454a80" stroke-width="3.5"/>',
             # perdeler: kıvrımlı kumaş, iki yanda
@@ -292,7 +357,7 @@ def oda():
             f'<path d="M{ww - 18:.0f} -14 h40 q-6 {wh * .5:.0f} 4 {wh + 22:.0f} h-44 q6 -{wh * .5:.0f} 0 -{wh + 22:.0f}z" fill="url(#cur)"/>',
             f'<rect x="-30" y="-20" width="{ww + 60:.0f}" height="5" rx="2.5" fill="#7a5644"/>', "</g>"]
     b += win
-    b.append(box(0, wy1 - .1, wz0 - .12, .5, wy0 - wy1 + .2, .12, "#3c4078"))  # pervaz
+    b.append(box(0, wy1 - .1, wz0 - .12, .5, wy0 - wy1 + .2, .12, "#3c4078", top="#e8ecff" if "kar" in sez else None))  # pervaz (karda üstü beyaz)
     # 42 (sol duvar, pencerenin sağında)
     b.append(f'<g transform="{on_x(.01, 1.55, 4.9)}"><rect x="2" y="3" width="46" height="58" fill="#000" opacity=".3"/><rect width="46" height="58" fill="#ece9f4"/><rect width="46" height="7" fill="{C["warm"]}"/>'
              f'<text class="o" x="23" y="41" font-size="25" font-weight="600" fill="#171932" text-anchor="middle">42</text>'
@@ -446,6 +511,24 @@ def oda():
              f'<path d="M-19 -6 q-12 4 -5 11 q7 3 13 -2" stroke="#e2a46b" stroke-width="4.5" fill="none" stroke-linecap="round"/></g></g>')
     b.append(f'<text class="m zz" x="{cx_ + 26:.0f}" y="{cy_ - 30:.0f}" font-size="11" fill="{C["dim"]}">z</text>')
 
+    # ── yılbaşı ağacı (20 Aralık – 3 Ocak)
+    if "yilbasi" in sez:
+        b.append(shadow(1.8, .9, .9, .9, .2, .5))
+        b.append(box(2.0, 1.1, 0, .5, .5, .45, "#a94f3c"))
+        X, Y = P(2.25, 1.35, .45)
+        tiers = [(46, 0, 52), (38, -34, 44), (28, -64, 36)]
+        for hw, dy_, hh in tiers:
+            b.append(f'<path d="M{X - hw:.0f} {Y + dy_:.0f} L{X:.0f} {Y + dy_ - hh:.0f} L{X + hw:.0f} {Y + dy_:.0f}z" fill="#2f8a5c"/>'
+                     f'<path d="M{X:.0f} {Y + dy_ - hh:.0f} L{X + hw:.0f} {Y + dy_:.0f} L{X:.0f} {Y + dy_:.0f}z" fill="#25704a"/>')
+        rr = random.Random(12)
+        for i in range(16):
+            hw, dy_, hh = tiers[i % 3]
+            ox_ = rr.uniform(-hw * .7, hw * .7)
+            oy_ = dy_ - rr.uniform(4, max(5, hh * (1 - abs(ox_) / hw) * .8))
+            col = ["#ffd27a", "#ff6b5e", "#aebcff", "#9ef0c5"][i % 4]
+            b.append(f'<circle class="bl" cx="{X + ox_:.0f}" cy="{Y + oy_:.0f}" r="2.6" fill="{col}" style="animation-delay:{-(i % 5) * .5:.1f}s"/>')
+        b.append(f'<path d="M{X:.0f} {Y - 108:.0f} l3 7 7 0 -6 4 3 7 -7 -4 -7 4 3 -7 -6 -4 7 0z" fill="#ffd27a"/>')
+
     # ── yan sehpa + laptop (Akbank CNN)
     sx0, sy0 = 7.9, 6.0
     b.append(shadow(sx0, sy0, 1.4, 1.2, .15, .5))
@@ -522,6 +605,8 @@ def oda():
            "@keyframes gl{0%,70%,100%{opacity:0}80%{opacity:1}}.gl{animation:gl 4s linear infinite}"
            "@keyframes led{50%{opacity:.2}}.led{animation:led 1.2s steps(1) infinite}"
            "@keyframes nd{0%,100%{opacity:.35}50%{opacity:1}}.nd{animation:nd 1.4s ease-in-out infinite}"
+           "@keyframes kar{to{transform:translate(6px,130px)}}.kar{animation:kar 6s linear infinite}"
+           "@keyframes fen{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}.fen{animation:fen 3.2s ease-in-out infinite}"
            "@keyframes pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.7);opacity:0}}.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}")
     return svg(W, H, "Ömer'in odası: kupa rafı (BiP Night 1., Voyager 1., Çözüm Sende 2., Bayrak Sende 4.), bug bounty terminali, MCP notu, Masa, Mühür damgası, "
                "NASA Space Apps posteri, SEAL bildirisi, 42 Discovery, deprem-radar sismografı, Akbank CNN laptopu, yatakta uyuyan kedi.", b, css, font=True)
@@ -530,15 +615,72 @@ def oda():
 # ════════════════════════════════════════════════════════════════════════
 #  imza
 # ════════════════════════════════════════════════════════════════════════
-def imza():
-    W, H = 900, 128
+def http(url, js=True):
+    tok = os.environ.get("GITHUB_TOKEN", "")
+    h = {"User-Agent": "profil-readme", **({"Authorization": f"Bearer {tok}"} if tok and "api.github.com" in url else {})}
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=20) as r:
+        raw = r.read()
+    return json.loads(raw) if js else raw
+
+
+def canli():
+    """son commit + blogdaki son yazı; alınamazsa son bilinen değer (assets/src/canli.json)"""
+    cache = SRC / "canli.json"
+    d = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    u = CONFIG["gh"]
+    try:
+        repos = http(f"https://api.github.com/users/{u}/repos?sort=pushed&per_page=15")
+        r = next(x for x in repos if x["name"] != u and not x["fork"])
+        c = http(f"https://api.github.com/repos/{u}/{r['name']}/commits?per_page=1")[0]
+        d["commit"] = {"repo": r["name"], "msg": c["commit"]["message"].split("\n")[0], "date": c["commit"]["author"]["date"][:10]}
+    except Exception as ex:
+        print("son commit alınamadı:", ex)
+    try:
+        item = ET.fromstring(http(CONFIG["feed"], js=False)).find("channel/item")
+        d["blog"] = {"title": item.findtext("title").strip(), "link": item.findtext("link").strip(),
+                     "date": parsedate_to_datetime(item.findtext("pubDate")).date().isoformat()}
+    except Exception as ex:
+        print("blog alınamadı:", ex)
+    cache.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return d
+
+
+def tarih(iso):
+    y, m, g = iso.split("-")
+    return f"{g}.{m}.{y}"
+
+
+def kisalt(s, n):
+    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+
+
+def imza(live):
     u = CONFIG["user"]
-    b = [f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="{C["bg"]}" stroke="{C["line"]}"/>',
-         f'<text class="m s" style="animation-duration:.3s" x="28" y="40" font-size="14" fill="{C["dim"]}" xml:space="preserve"><tspan fill="{C["warm"]}">{u}</tspan>@github:~$ ls stack/</text>',
-         f'<text class="m s" style="animation-duration:.8s" x="28" y="70" font-size="14" fill="{C["ink"]}" xml:space="preserve">{esc(CONFIG["stack"])}</text>',
-         f'<text class="m s" style="animation-duration:1.3s" x="28" y="100" font-size="14" fill="{C["dim"]}" xml:space="preserve"><tspan fill="{C["warm"]}">{u}</tspan>@github:~$ echo "şu an: {esc(CONFIG["now"])}"<tspan class="cur" fill="{C["warm"]}"> █</tspan></text>']
+    rows = [("p", "ls stack/"), ("o", CONFIG["stack"], C["ink"])]
+    if live.get("commit"):
+        c = live["commit"]
+        rows += [("p", "git log -1 --oneline"), ("o", f'{c["repo"]} · {kisalt(c["msg"], 64)} · {tarih(c["date"])}', "#9ef0c5")]
+    if live.get("blog"):
+        bl = live["blog"]
+        rows += [("p", "tail -1 ~/blog/yazilar"), ("o", f'"{kisalt(bl["title"], 66)}" · {tarih(bl["date"])}', C["hero"])]
+    rows.append(("p", f'echo "şu an: {CONFIG["now"]}"', True))
+    H = 30 + len(rows) * 27 + 14
+    b = [f'<rect x=".5" y=".5" width="899" height="{H - 1}" rx="12" fill="{C["bg"]}" stroke="{C["line"]}"/>']
+    for i, row in enumerate(rows):
+        y = 40 + i * 27
+        dur = .3 + i * .35
+        if row[0] == "p":
+            curs = f'<tspan class="cur" fill="{C["warm"]}"> █</tspan>' if len(row) > 2 else ""
+            b.append(f'<text class="m s" style="animation-duration:{dur:.2f}s" x="28" y="{y}" font-size="14" fill="{C["dim"]}" xml:space="preserve">'
+                     f'<tspan fill="{C["warm"]}">{u}</tspan>@github:~$ {esc(row[1])}{curs}</text>')
+        else:
+            b.append(f'<text class="m s" style="animation-duration:{dur:.2f}s" x="28" y="{y}" font-size="14" fill="{row[2]}" xml:space="preserve">{esc(row[1])}</text>')
     css = "@keyframes s{0%,99%{opacity:0}100%{opacity:1}}.s{animation:s 1s steps(1) forwards}@keyframes cur{50%{opacity:0}}.cur{animation:cur 1.1s steps(1) infinite}"
-    return svg(W, H, f"Stack: {CONFIG['stack']}. Şu an: {CONFIG['now']}.", b, css)
+    alt = (f"Stack: {CONFIG['stack']}. "
+           + (f"Son commit: {live['commit']['repo']}, {live['commit']['msg']}. " if live.get("commit") else "")
+           + (f"Son blog yazısı: {live['blog']['title']}. " if live.get("blog") else "")
+           + f"Şu an: {CONFIG['now']}.")
+    return svg(900, H, alt, b, css), alt
 
 
 def link_btn(i, label):
@@ -551,15 +693,18 @@ def link_btn(i, label):
     return svg(w, h, label, b)
 
 
-def readme():
-    links = "&nbsp;".join(f'<a href="{u}"><img src="assets/l-{i}.svg" height="36" alt="{esc(l)}"></a>' for i, (l, u) in enumerate(CONFIG["links"]))
+def readme(imza_alt):
+    def btn(pre, lst, h=36):
+        return "&nbsp;".join(f'<a href="{u}"><img src="assets/{pre}-{i}.svg" height="{h}" alt="{esc(l)}"></a>' for i, (l, u) in enumerate(lst))
     return "\n".join([
         "<!-- Bu dosya scripts/generate.py ile üretilir; elle düzenleme, CONFIG'i değiştir. -->",
         f'<img src="assets/hero.svg" width="100%" alt="{esc(CONFIG["name"])}: ASCII portre. {esc("".join(CONFIG["line"]))}.">', "",
-        links, "",
+        btn("l", CONFIG["links"]), "",
         CONFIG["intro"], "",
+        f'<sub><i>EN · {esc(CONFIG["en"])}<a href="https://github.com/{CONFIG["gh"]}/masa">Masa</a>.</i></sub>', "",
         f'<img src="assets/oda.svg" width="100%" alt="Ömer\'in odası: her obje bir proje ya da kazanılmış bir şey.">', "",
-        f'<img src="assets/imza.svg" width="100%" alt="Stack: {esc(CONFIG["stack"])}. Şu an: {esc(CONFIG["now"])}.">', ""])
+        btn("pr", CONFIG["projects"], 32), "",
+        f'<img src="assets/imza.svg" width="100%" alt="{esc(imza_alt)}">', ""])
 
 
 def main():
@@ -567,10 +712,14 @@ def main():
         f.unlink()
     (OUT / "hero.svg").write_text(hero(), encoding="utf-8")
     (OUT / "oda.svg").write_text(oda(), encoding="utf-8")
-    (OUT / "imza.svg").write_text(imza(), encoding="utf-8")
+    live = canli()
+    s, alt = imza(live)
+    (OUT / "imza.svg").write_text(s, encoding="utf-8")
     for i, (label, _) in enumerate(CONFIG["links"]):
         (OUT / f"l-{i}.svg").write_text(link_btn(i, label), encoding="utf-8")
-    (ROOT / "README.md").write_text(readme(), encoding="utf-8")
+    for i, (label, _) in enumerate(CONFIG["projects"]):
+        (OUT / f"pr-{i}.svg").write_text(link_btn(-1, label), encoding="utf-8")
+    (ROOT / "README.md").write_text(readme(alt), encoding="utf-8")
     print("README.md + hero.svg, oda.svg, imza.svg yazıldı")
 
 
