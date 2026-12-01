@@ -1,19 +1,17 @@
-# Profil README — Apple soft tema
+# Profil README
 
-README.md ve `assets/` içindeki tüm kartlar `scripts/generate.py` ile üretilir.
-GitHub Actions (`readme-kareleri`) her gün 06:17'de (TR) çalışır, sayıları ve katkı ızgarasını yeniler.
+README.md ve `assets/` içindeki üç hareketli SVG `scripts/generate.py` ile üretilir (yalnız Python standart kütüphanesi).
+GitHub Actions (`readme-kareleri`) her gün çalıştırır.
 
-## Düzenleme
-- Yazılar, etiketler, bağlantılar, projeler, başarımlar: `scripts/generate.py` → `CONFIG`.
-- README.md'yi elle düzenleme; ertesi gün üretici üzerine yazar.
-- Yerelde denemek için: `python scripts/generate.py` (token yoksa örnek veriyle üretir).
-
-## Kartlar (her biri `-light` ve `-dark` olarak, GitHub temasına göre otomatik seçilir)
 | dosya | ne |
 |---|---|
-| `hero` | ad, unvan, etiketler; arkada yavaşça kayan pastel renkler |
-| `btn-*` | bağlantı düğmeleri |
-| `h-*` | bölüm başlıkları |
-| `p0`–`p5` | proje kartları (dil ve yıldız canlı) |
-| `activity` | son 26 hafta katkı ızgarası + katkı/repo/yıldız/takipçi |
-| `awards` | başarımlar listesi |
+| `hero.svg` | ASCII portre (avatardan, `assets/src/portre.json`) + terminal tarzı tanıtım |
+| `oda.svg` | izometrik gece odası: her obje bir proje ya da yarışmadan kalma; numaralı işaretler + lejant |
+| `imza.svg` | terminal imzası: stack + şu an ne yapıyorum |
+
+## Düzenleme
+- Yazılar, bağlantılar, stack, "şu an": `scripts/generate.py` → `CONFIG`.
+- Odadaki objeler ve lejant: `oda()` içindeki `items` listesi.
+- README.md'yi elle düzenleme; üretici üzerine yazar.
+- Yerelde: `python scripts/generate.py`.
+- `assets/src/`: gömülü yazı tipi (Outfit), Masa logosu ve pixel oda görüntüsü, ASCII portre ızgarası.
